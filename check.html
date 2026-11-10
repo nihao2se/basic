@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Document Maker – check page</title>
+<style>body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#f3f5fb;color:#161b2e;margin:0;padding:20px}main{max-width:760px;margin:0 auto;background:#fff;border-radius:18px;padding:22px 24px;box-shadow:0 8px 30px rgba(60,60,140,.15)}h1{margin:0 0 4px;font-size:22px}p{color:#667085;margin:0 0 14px}
+.r{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #e7eaf3;align-items:flex-start;line-height:1.5}.r b{min-width:34px;font-size:20px}.r div small{display:block;color:#667085}.ok b{color:#16a34a}.bad b{color:#dc2626}.wait b{color:#f59e0b}
+a.btn{display:inline-block;margin-top:16px;padding:12px 18px;border-radius:10px;background:#4f46e5;color:#fff;font-weight:700;text-decoration:none}</style></head><body><main>
+<h1>🩺 Document Maker – check page</h1><p>This page tests your browser and connection. Take a screenshot of the whole page and send it to me.</p><div id="out"></div><a class="btn" href="index.html">Open Document Maker</a></main>
+<script>
+const out=document.getElementById('out');
+function row(id,t,sub){let e=document.getElementById(id);if(!e){e=document.createElement('div');e.id=id;e.className='r wait';out.appendChild(e)}e.className='r '+(sub.cls||'wait');e.innerHTML='<b>'+(sub.cls=='ok'?'✔':sub.cls=='bad'?'✘':'…')+'</b><div>'+t+'<small>'+(sub.d||'')+'</small></div>'}
+row('js','JavaScript on this page',{cls:'ok',d:'Page loaded and JavaScript works. '+new Date().toLocaleString()});
+row('ua','Browser',{cls:'ok',d:navigator.userAgent});
+row('addr','Page address',{cls:'ok',d:location.href});
+let ls='ok',lsd='localStorage and cookies are available';try{localStorage.setItem('t','1');localStorage.removeItem('t')}catch(e){ls='bad';lsd='localStorage is blocked – saving and the login counter cannot work ('+e.message+')'}row('ls','Browser storage',{cls:ls,d:lsd});
+const MB=(s)=>(s/1024).toFixed(0)+' KB';
+async function t(url,ms){const c=new AbortController(),t0=performance.now(),to=setTimeout(()=>c.abort(),ms);try{await fetch(url,{mode:'no-cors',cache:'no-store',signal:c.signal});clearTimeout(to);return{ok:true,ms:Math.round(performance.now()-t0)}}catch(e){clearTimeout(to);return{ok:false,ms:Math.round(performance.now()-t0),e:c.signal.aborted?'no answer after '+ms/1000+' s':e.message}}}
+(async()=>{
+ // which index.html is on the server?
+ row('idx','index.html on this site',{cls:'wait',d:'checking…'});
+ try{const r=await fetch('index.html?'+Date.now(),{cache:'no-store'}),tx=await r.text();const isProt=tx.includes('const CFG=')&&tx.includes('dm_gate_v2'),newer=tx.includes('Opening…'),leak=/Student Card Maker|Create CV/.test(tx);
+  row('idx','index.html on this site',{cls:(r.ok&&isProt&&newer)?'ok':'bad',d:'Status '+r.status+' · size '+MB(tx.length)+' · last modified '+(r.headers.get('last-modified')||'n/a')+'<br>'+(isProt?(newer?'This is the NEWEST protected version ✔':'This is an OLD protected version – upload the newest index.html'):'This is NOT the protected index.html (wrong or old file)')+(leak?'<br>⚠ readable (unprotected) code is in this file':'')})}
+ catch(e){row('idx','index.html on this site',{cls:'bad',d:'Could not read index.html ('+e.message+'). Is the file named exactly index.html?'})}
+ // speed of the password check
+ row('cpu','Speed of this computer for the password check',{cls:'wait',d:'testing…'});await new Promise(r=>setTimeout(r,50));
+ const t0=performance.now();let h=new Uint8Array(32);for(let i=0;i<200000;i++){h=new Uint8Array(h);h[i&31]^=i}const ms=Math.round(performance.now()-t0);row('cpu','Speed of this computer',{cls:ms<4000?'ok':'bad',d:'Quick loop test took '+ms+' ms'+(ms>4000?' – the computer is slow; unlocking may take several seconds':'')});
+ // network
+ const tests=[['cdnjs.cloudflare.com (PDF / QR / Word libraries)','https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'],['fonts.googleapis.com (Urdu fonts)','https://fonts.googleapis.com/css2?family=Montserrat']];
+ for(const [n,u] of tests){const id='n'+n.length;row(id,n,{cls:'wait',d:'testing (up to 8 s)…'});const r=await t(u,8000);row(id,n,{cls:r.ok?(r.ms>4000?'bad':'ok'):'bad',d:r.ok?('Reachable in '+r.ms+' ms'+(r.ms>4000?' – very slow':'')):'NOT reachable: '+r.e+'. The website still opens, but this feature may not work.'})}
+ const d=document.createElement('p');d.style.marginTop='14px';d.textContent='Finished. Send me a screenshot of this whole page.';out.appendChild(d);
+})();
+</script></body></html>
